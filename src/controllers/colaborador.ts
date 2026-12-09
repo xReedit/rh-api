@@ -1,5 +1,6 @@
 import * as express from "express";
 import { PrismaClient } from "@prisma/client";
+import { camposEditables } from "../services/colaborador.campos";
 
 const prisma = new PrismaClient();
 const router = express.Router();
@@ -24,9 +25,9 @@ router.post('/create', async (req: any, res) => {
 router.put('/update/:id', async (req: any, res) => {
     const { id } = req.params
     const idorg = req['token'].idorg
-    const _data = { ...req.body, idsede: req['token'].idsede, idorg: req['token'].idorg }
+    // No se toca idsede: antes se ponia el del token y editar desde otro local mudaba a la persona.
     const rpt = await prisma.colaborador.updateMany({
-            data: _data,
+            data: camposEditables(req.body),
             where: { 
                 AND: [
                     {idcolaborador: Number(id)},
