@@ -1,5 +1,6 @@
 import * as express from "express";
 import { PrismaClient } from "@prisma/client";
+import { guardarSueldoBase } from "../services/boleta.sueldo";
 
 const prisma = new PrismaClient();
 const router = express.Router();
@@ -72,6 +73,27 @@ router.put('/update/:id', async (req: any, res) => {
     // res.json(rpt)    
     res.status(200).send(rpt);
     prisma.$disconnect();
+});
+
+// El sueldo del contrato cambio: se guarda en la boleta SOLO desde este mes
+// (los meses anteriores conservan el que tenian). Ver services/boleta.sueldo.ts
+router.put('/sueldo-base', async (req: any, res) => {
+    const idorg = Number(req['token'].idorg) || 0;
+    const idcolaborador = Number(req.body?.idcolaborador) || 0;
+    const periodo = String(req.body?.periodo ?? '');
+    const importe = Number(String(req.body?.importe ?? '').replace(/,/g, ''));
+    if (!/^\d{4}-\d{2}-01$/.test(periodo) || !Number.isFinite(importe) || importe < 0) {
+        return res.status(400).send({ success: false, error: 'Datos incompletos' });
+    }
+    const deLaOrg = await prisma.colaborador.count({ where: { idcolaborador, idorg } });
+    if (!deLaOrg) return res.status(404).send({ success: false, error: 'No existe' });
+    const cerrada = await prisma.planilla_periodo.count({ where: { idcolaborador, periodo, cerrado: '1', estado: '0' } });
+    if (cerrada) return res.status(409).send({ success: false, error: 'La planilla de ese mes esta cerrada' });
+
+    const plan = await prisma.$transaction((tx) => guardarSueldoBase(tx, {
+        idcolaborador, idorg, periodo, importe: String(importe), hoy: new Date().toJSON().slice(0, 10)
+    }));
+    res.status(200).send({ success: true, plan: plan.tipo });
 });
 
 router.put('/remove', async (req: any, res) => {    
