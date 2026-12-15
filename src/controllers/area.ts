@@ -44,9 +44,9 @@ router.get('/byListColaborador/:id', async (req: any, res) => {
     const rpt = await prisma.$queryRawUnsafe(`select rr.idarea , rr.descripcion, cast(count(ccd.idrrhh_rol) as char) cantidad, rr.idsede 
                 from area rr
                     left join colaborador_contrato_detalle ccd on ccd.idarea  = rr.idarea  
-                where idsede=${id} or idsede = 0
+                where idsede=? or idsede = 0
                 GROUP by rr.idarea  
-                order by cantidad desc, rr.descripcion`);
+                order by cantidad desc, rr.descripcion`, Number(id) || 0);
 
     res.status(200).send(rpt);
     prisma.$disconnect();

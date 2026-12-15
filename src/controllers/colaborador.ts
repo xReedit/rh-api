@@ -66,8 +66,8 @@ router.get('/byIdorg/:id', async (req: any, res) => {
 	left join colaborador_contrato cc on cc.idcolaborador = c.idcolaborador 
 	left join colaborador_contrato_detalle ccd on ccd.idcolaborador_contrato = cc.idcolaborador_contrato 
 	left join sede s on s.idsede = ccd.idsede_trabajo 
-where c.idorg = ${id}
-GROUP by c.idcolaborador`);
+where c.idorg = ?
+GROUP by c.idcolaborador`, id);
 
 
     res.status(200).send(rpt);

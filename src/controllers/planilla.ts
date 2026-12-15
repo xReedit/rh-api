@@ -11,7 +11,8 @@ router.get('/', function (req, res) {
 
 // lista por organizacion
 router.get('/byIdorg/:id/:periodo', async (req: any, res) => {
-    const { id } = req.params
+    // La empresa sale del token, no de la URL: cambiar el numero mostraba la planilla de otra.
+    const id = Number(req['token'].idorg) || 0
     const { periodo } = req.params
     /*const rpt = await prisma.$queryRaw`SELECT c.idcolaborador,cc.idcolaborador_contrato,c.nombres, c.apellidos, c.dni,c.sexo, c.profesion
 		,s.nombre nom_sede, s.ciudad ciudad_sede
@@ -31,7 +32,7 @@ where c.idorg = ${id} and cc.estado = 0 and cc.activo='1'
     and cast(cc.fecha_empieza as date) <= cast(${periodo} as date)
 order by s.nombre`;*/
 
-    let rpt: any = await prisma.$queryRawUnsafe(`call procedure_get_planilla_periodo(${id}, '${periodo}')`);
+    let rpt: any = await prisma.$queryRawUnsafe('call procedure_get_planilla_periodo(?, ?)', id, String(periodo));
 
     let newData: any = []
     if (rpt.length > 0) {

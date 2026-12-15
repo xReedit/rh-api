@@ -38,7 +38,10 @@ router.get('/byIdColaborador/:id/:periodo', async (req: any, res) => {
     // })
 
     // const rawProcedure = `call procedure_get_datos_boleta(${id}, '${periodo}')`
-    let rpt: any = await prisma.$queryRawUnsafe(`call procedure_get_datos_boleta(${id}, '${periodo}')`);    
+    // Solo boletas de la propia empresa: el id de la URL podia ser de otra.
+    const deLaOrg = await prisma.colaborador.count({ where: { idcolaborador: Number(id) || 0, idorg: Number(req['token'].idorg) || 0 } });
+    if (!deLaOrg) { res.status(200).send([]); return; }
+    let rpt: any = await prisma.$queryRawUnsafe('call procedure_get_datos_boleta(?, ?)', Number(id), String(periodo));    
     let newData: any = []
     if (rpt.length >0 ) {
         newData = rpt.map((item: any) => ({
