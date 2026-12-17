@@ -5,7 +5,7 @@
 // Aca se decide si un dia cuenta como falta, si se paga doble o si el descanso
 // corrio a otra fecha. Un error no se ve en pantalla: se ve en la boleta.
 
-import { resolverDia, resumenDescansosTrabajados, Excepcion, Entrada } from './asistencia.dialaboral';
+import { resolverDia, resumenDescansosTrabajados, sinAusenciaPropia, Excepcion, Entrada } from './asistencia.dialaboral';
 import { HorarioSemanal } from './asistencia.calendario';
 
 let fallos = 0;
@@ -215,6 +215,28 @@ chk('3 descansos trabajados', 3, res.total);
 chk('1 con recargo', 1, res.con_recargo);
 chk('1 con sustitutorio', 1, res.con_sustitutorio);
 chk('1 SIN definir (hay que avisarlo)', 1, res.sin_definir);
+
+console.log('\n--- re-registrar una ausencia reemplaza la anterior ---');
+// Caso real: cargaron "permiso sin goce" por una remodelacion y querian "licencia
+// con goce". El dia ya figuraba no laborable y la nueva ausencia escribia 0 dias.
+{
+    const sinGoce = exc({ fecha: MAR, tipo: 'NO_LABORABLE', motivo: 'remodelacion', categoria: 'PERMISO_SIN_GOCE' });
+    const cierreSede = exc({ idcolaborador: 0, fecha: MIE, tipo: 'NO_LABORABLE', motivo: 'cierre' });
+    const otro = exc({ idcolaborador: 2, fecha: MAR, tipo: 'NO_LABORABLE', motivo: 'x', categoria: 'VACACIONES' });
+    const todas = [sinGoce, cierreSede, otro];
+
+    chk('con la ausencia previa el martes no labora', false, resolverDia(base(MAR, { excepciones: [sinGoce] })).labora);
+    const limpias = sinAusenciaPropia(todas, 1, MAR);
+    // resolverDia recibe solo las de la persona y la sede (porPersona), no las de otro
+    chk('sin ella vuelve a laborar (se puede reemplazar)', true,
+        resolverDia(base(MAR, { excepciones: sinAusenciaPropia([sinGoce, cierreSede], 1, MAR) })).labora);
+    chk('el cierre de la sede se respeta', false, resolverDia(base(MIE, { excepciones: sinAusenciaPropia(todas, 1, MIE) })).labora);
+    chk('no toca ausencias de otra persona', 2, limpias.length);
+    const trabajaDescanso = exc({ fecha: LUN, tipo: 'LABORABLE', motivo: 'refuerzo' });
+    chk('no toca un LABORABLE propio', 1, sinAusenciaPropia([trabajaDescanso], 1, LUN).length);
+    const libreNormal = exc({ fecha: MAR, tipo: 'NO_LABORABLE', motivo: 'dia libre', categoria: 'NORMAL' });
+    chk('no toca un dia libre NORMAL (no es ausencia)', 1, sinAusenciaPropia([libreNormal], 1, MAR).length);
+}
 
 console.log('\n' + (fallos ? `${fallos} FALLO(S)` : 'todo ok'));
 process.exit(fallos ? 1 : 0);

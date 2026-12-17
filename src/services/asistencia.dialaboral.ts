@@ -162,6 +162,21 @@ function conRecargoFeriado(d: DiaLaboral, e: Entrada): DiaLaboral {
     return { ...d, recargo_feriado_pct: pol.feriado_recargo_pct };
 }
 
+/**
+ * Las excepciones del dia SIN la ausencia que esa persona ya tenga cargada.
+ *
+ * Sirve para re-registrar una ausencia: si se evalua con la anterior, el dia ya
+ * figura no laborable y la nueva no escribe nada. Asi cambiar "permiso sin goce"
+ * por "licencia con goce" guardaba 0 dias sin avisar. Lo de la sede (cierre) y
+ * lo de otras personas no se toca.
+ */
+export function sinAusenciaPropia(excepciones: Excepcion[], idcolaborador: number, fecha: string): Excepcion[] {
+    return excepciones.filter(x => !(
+        x.idcolaborador === idcolaborador && x.fecha === fecha &&
+        x.tipo === 'NO_LABORABLE' && (x.categoria || 'NORMAL') !== 'NORMAL'
+    ));
+}
+
 export function resolverDia(e: Entrada): DiaLaboral {
     return conRecargoFeriado(resolverDiaBase(e), e);
 }

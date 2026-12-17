@@ -15,7 +15,7 @@
 
 import { PrismaClient } from "@prisma/client";
 import { ahoraLima, fechaSql, aTextoLima, diaOperativo } from "./asistencia.calendario";
-import { resolverDia, Categoria, CATEGORIAS_PAGADAS } from "./asistencia.dialaboral";
+import { resolverDia, sinAusenciaPropia, Categoria, CATEGORIAS_PAGADAS } from "./asistencia.dialaboral";
 import { contextoLaboral, Ctx, Invalido, ES_FECHA, guardarExcepcion } from "./asistencia.config";
 import { anotar, Autor } from "./asistencia.bitacora";
 
@@ -247,7 +247,8 @@ export async function registrarAusencia(ctx: Ctx, body: any, autor: Autor) {
             fecha,
             horario_semanal: (c as any).horario_semanal,
             tolerancia_min: (c as any).tolerancia_min ?? 10,
-            excepciones: ctxLab.porPersona(idcolaborador),
+            // Sin su ausencia previa: registrar otra encima la reemplaza (guardarExcepcion actualiza)
+            excepciones: sinAusenciaPropia(ctxLab.porPersona(idcolaborador), idcolaborador, fecha),
             feriados: ctxLab.feriados,
             dias_cierre: ctxLab.dias_cierre,
             politica: ctxLab.politica

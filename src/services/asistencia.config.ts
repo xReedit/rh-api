@@ -544,8 +544,8 @@ export async function guardarExcepcion(ctx: Ctx, body: any, autor: Autor, desdeK
             entidad: 'EXCEPCION', identidad: previa.idexcepcion,
             idcolaborador: idcolaborador || null, accion: 'MODIFICA',
             detalle: frase,
-            anterior: { tipo: previa.tipo, motivo: previa.motivo, compensacion: (previa as any).compensacion },
-            nuevo: { tipo, motivo, compensacion, fecha_sustituto: fechaSustituto, recargo_pct: recargo }
+            anterior: { tipo: previa.tipo, motivo: previa.motivo, compensacion: (previa as any).compensacion, categoria: (previa as any).categoria },
+            nuevo: { tipo, motivo, compensacion, fecha_sustituto: fechaSustituto, recargo_pct: recargo, categoria }
         }, autor);
         return { accion: 'ACTUALIZADA', idexcepcion: previa.idexcepcion };
     }
