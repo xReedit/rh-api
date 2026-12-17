@@ -333,7 +333,8 @@ function registrarAusencia(ctx, body, autor) {
                         fecha: fecha,
                         horario_semanal: c.horario_semanal,
                         tolerancia_min: (_a = c.tolerancia_min) !== null && _a !== void 0 ? _a : 10,
-                        excepciones: ctxLab.porPersona(idcolaborador),
+                        // Sin su ausencia previa: registrar otra encima la reemplaza (guardarExcepcion actualiza)
+                        excepciones: (0, asistencia_dialaboral_1.sinAusenciaPropia)(ctxLab.porPersona(idcolaborador), idcolaborador, fecha),
                         feriados: ctxLab.feriados,
                         dias_cierre: ctxLab.dias_cierre,
                         politica: ctxLab.politica

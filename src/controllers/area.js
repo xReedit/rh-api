@@ -129,7 +129,7 @@ router.get('/byListColaborador/:id', function (req, res) { return __awaiter(void
         switch (_a.label) {
             case 0:
                 id = req.params.id;
-                return [4 /*yield*/, prisma.$queryRawUnsafe("select rr.idarea , rr.descripcion, cast(count(ccd.idrrhh_rol) as char) cantidad, rr.idsede \n                from area rr\n                    left join colaborador_contrato_detalle ccd on ccd.idarea  = rr.idarea  \n                where idsede=".concat(id, " or idsede = 0\n                GROUP by rr.idarea  \n                order by cantidad desc, rr.descripcion"))];
+                return [4 /*yield*/, prisma.$queryRawUnsafe("select rr.idarea , rr.descripcion, cast(count(ccd.idrrhh_rol) as char) cantidad, rr.idsede \n                from area rr\n                    left join colaborador_contrato_detalle ccd on ccd.idarea  = rr.idarea  \n                where idsede=? or idsede = 0\n                GROUP by rr.idarea  \n                order by cantidad desc, rr.descripcion", Number(id) || 0)];
             case 1:
                 rpt = _a.sent();
                 res.status(200).send(rpt);

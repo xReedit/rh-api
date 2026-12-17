@@ -72,6 +72,7 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
 exports.__esModule = true;
 var express = __importStar(require("express"));
 var client_1 = require("@prisma/client");
+var boleta_sueldo_1 = require("../services/boleta.sueldo");
 var prisma = new client_1.PrismaClient();
 var router = express.Router();
 router.get('/', function (req, res) {
@@ -99,14 +100,21 @@ router.post('/create', function (req, res) { return __awaiter(void 0, void 0, vo
     });
 }); });
 router.get('/byIdColaborador/:id/:periodo', function (req, res) { return __awaiter(void 0, void 0, void 0, function () {
-    var id, periodo, rpt, newData;
+    var id, periodo, deLaOrg, rpt, newData;
     return __generator(this, function (_a) {
         switch (_a.label) {
             case 0:
                 id = req.params.id;
                 periodo = req.params.periodo;
-                return [4 /*yield*/, prisma.$queryRawUnsafe("call procedure_get_datos_boleta(".concat(id, ", '").concat(periodo, "')"))];
+                return [4 /*yield*/, prisma.colaborador.count({ where: { idcolaborador: Number(id) || 0, idorg: Number(req['token'].idorg) || 0 } })];
             case 1:
+                deLaOrg = _a.sent();
+                if (!deLaOrg) {
+                    res.status(200).send([]);
+                    return [2 /*return*/];
+                }
+                return [4 /*yield*/, prisma.$queryRawUnsafe('call procedure_get_datos_boleta(?, ?)', Number(id), String(periodo))];
+            case 2:
                 rpt = _a.sent();
                 newData = [];
                 if (rpt.length > 0) {
@@ -146,6 +154,44 @@ router.put('/update/:id', function (req, res) { return __awaiter(void 0, void 0,
                 // res.json(rpt)    
                 res.status(200).send(rpt);
                 prisma.$disconnect();
+                return [2 /*return*/];
+        }
+    });
+}); });
+// El sueldo del contrato cambio: se guarda en la boleta SOLO desde este mes
+// (los meses anteriores conservan el que tenian). Ver services/boleta.sueldo.ts
+router.put('/sueldo-base', function (req, res) { return __awaiter(void 0, void 0, void 0, function () {
+    var idorg, idcolaborador, periodo, importe, deLaOrg, cerrada, plan;
+    var _a, _b, _c, _d, _e;
+    return __generator(this, function (_f) {
+        switch (_f.label) {
+            case 0:
+                idorg = Number(req['token'].idorg) || 0;
+                idcolaborador = Number((_a = req.body) === null || _a === void 0 ? void 0 : _a.idcolaborador) || 0;
+                periodo = String((_c = (_b = req.body) === null || _b === void 0 ? void 0 : _b.periodo) !== null && _c !== void 0 ? _c : '');
+                importe = Number(String((_e = (_d = req.body) === null || _d === void 0 ? void 0 : _d.importe) !== null && _e !== void 0 ? _e : '').replace(/,/g, ''));
+                if (!/^\d{4}-\d{2}-01$/.test(periodo) || !Number.isFinite(importe) || importe < 0) {
+                    return [2 /*return*/, res.status(400).send({ success: false, error: 'Datos incompletos' })];
+                }
+                return [4 /*yield*/, prisma.colaborador.count({ where: { idcolaborador: idcolaborador, idorg: idorg } })];
+            case 1:
+                deLaOrg = _f.sent();
+                if (!deLaOrg)
+                    return [2 /*return*/, res.status(404).send({ success: false, error: 'No existe' })];
+                return [4 /*yield*/, prisma.planilla_periodo.count({ where: { idcolaborador: idcolaborador, periodo: periodo, cerrado: '1', estado: '0' } })];
+            case 2:
+                cerrada = _f.sent();
+                if (cerrada)
+                    return [2 /*return*/, res.status(409).send({ success: false, error: 'La planilla de ese mes esta cerrada' })];
+                return [4 /*yield*/, prisma.$transaction(function (tx) { return (0, boleta_sueldo_1.guardarSueldoBase)(tx, {
+                        idcolaborador: idcolaborador,
+                        idorg: idorg,
+                        periodo: periodo,
+                        importe: String(importe), hoy: new Date().toJSON().slice(0, 10)
+                    }); })];
+            case 3:
+                plan = _f.sent();
+                res.status(200).send({ success: true, plan: plan.tipo });
                 return [2 /*return*/];
         }
     });

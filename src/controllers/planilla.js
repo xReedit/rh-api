@@ -87,9 +87,9 @@ router.get('/byIdorg/:id/:periodo', function (req, res) { return __awaiter(void 
     return __generator(this, function (_a) {
         switch (_a.label) {
             case 0:
-                id = req.params.id;
+                id = Number(req['token'].idorg) || 0;
                 periodo = req.params.periodo;
-                return [4 /*yield*/, prisma.$queryRawUnsafe("call procedure_get_planilla_periodo(".concat(id, ", '").concat(periodo, "')"))];
+                return [4 /*yield*/, prisma.$queryRawUnsafe('call procedure_get_planilla_periodo(?, ?)', id, String(periodo))];
             case 1:
                 rpt = _a.sent();
                 newData = [];

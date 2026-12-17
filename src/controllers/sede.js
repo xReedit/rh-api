@@ -202,8 +202,8 @@ router.get('/byListOrg/:id', function (req, res) { return __awaiter(void 0, void
     return __generator(this, function (_a) {
         switch (_a.label) {
             case 0:
-                id = req.params.id;
-                return [4 /*yield*/, prisma.$queryRawUnsafe("select rr.*, cast(COALESCE(cc.cantidad, 0) as char) cantidad \n                from sede rr\n                \tleft join (\n                \t\tselect ccd.idsede_trabajo idsede, COUNT(ccd.idcolaborador_contrato) cantidad  from colaborador_contrato_detalle  ccd\n\t\t\t\t\t\t\tinner join colaborador_contrato cc on cc.idcolaborador_contrato  = ccd.idcolaborador_contrato\n\t\t\t\t\t\twhere cc.activo = '1' and cc.idorg=".concat(id, "\n\t\t\t\t\t\tGROUP by ccd.idsede_trabajo\n                \t) as cc on cc.idsede = rr.idsede \n                where rr.idorg=").concat(id, " or rr.idsede = 0 \n                GROUP by rr.idsede\n                order by cantidad desc, rr.nombre"))];
+                id = Number(req['token'].idorg) || 0;
+                return [4 /*yield*/, prisma.$queryRawUnsafe("select rr.*, cast(COALESCE(cc.cantidad, 0) as char) cantidad \n                from sede rr\n                \tleft join (\n                \t\tselect ccd.idsede_trabajo idsede, COUNT(ccd.idcolaborador_contrato) cantidad  from colaborador_contrato_detalle  ccd\n\t\t\t\t\t\t\tinner join colaborador_contrato cc on cc.idcolaborador_contrato  = ccd.idcolaborador_contrato\n\t\t\t\t\t\twhere cc.activo = '1' and cc.idorg=?\n\t\t\t\t\t\tGROUP by ccd.idsede_trabajo\n                \t) as cc on cc.idsede = rr.idsede \n                where rr.idorg=? or rr.idsede = 0 \n                GROUP by rr.idsede\n                order by cantidad desc, rr.nombre", id, id)];
             case 1:
                 rpt = _a.sent();
                 res.status(200).send(rpt);

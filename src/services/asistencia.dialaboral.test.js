@@ -173,5 +173,24 @@ chk('3 descansos trabajados', 3, res.total);
 chk('1 con recargo', 1, res.con_recargo);
 chk('1 con sustitutorio', 1, res.con_sustitutorio);
 chk('1 SIN definir (hay que avisarlo)', 1, res.sin_definir);
+console.log('\n--- re-registrar una ausencia reemplaza la anterior ---');
+// Caso real: cargaron "permiso sin goce" por una remodelacion y querian "licencia
+// con goce". El dia ya figuraba no laborable y la nueva ausencia escribia 0 dias.
+{
+    var sinGoce = exc({ fecha: MAR, tipo: 'NO_LABORABLE', motivo: 'remodelacion', categoria: 'PERMISO_SIN_GOCE' });
+    var cierreSede = exc({ idcolaborador: 0, fecha: MIE, tipo: 'NO_LABORABLE', motivo: 'cierre' });
+    var otro = exc({ idcolaborador: 2, fecha: MAR, tipo: 'NO_LABORABLE', motivo: 'x', categoria: 'VACACIONES' });
+    var todas = [sinGoce, cierreSede, otro];
+    chk('con la ausencia previa el martes no labora', false, (0, asistencia_dialaboral_1.resolverDia)(base(MAR, { excepciones: [sinGoce] })).labora);
+    var limpias = (0, asistencia_dialaboral_1.sinAusenciaPropia)(todas, 1, MAR);
+    // resolverDia recibe solo las de la persona y la sede (porPersona), no las de otro
+    chk('sin ella vuelve a laborar (se puede reemplazar)', true, (0, asistencia_dialaboral_1.resolverDia)(base(MAR, { excepciones: (0, asistencia_dialaboral_1.sinAusenciaPropia)([sinGoce, cierreSede], 1, MAR) })).labora);
+    chk('el cierre de la sede se respeta', false, (0, asistencia_dialaboral_1.resolverDia)(base(MIE, { excepciones: (0, asistencia_dialaboral_1.sinAusenciaPropia)(todas, 1, MIE) })).labora);
+    chk('no toca ausencias de otra persona', 2, limpias.length);
+    var trabajaDescanso = exc({ fecha: LUN, tipo: 'LABORABLE', motivo: 'refuerzo' });
+    chk('no toca un LABORABLE propio', 1, (0, asistencia_dialaboral_1.sinAusenciaPropia)([trabajaDescanso], 1, LUN).length);
+    var libreNormal = exc({ fecha: MAR, tipo: 'NO_LABORABLE', motivo: 'dia libre', categoria: 'NORMAL' });
+    chk('no toca un dia libre NORMAL (no es ausencia)', 1, (0, asistencia_dialaboral_1.sinAusenciaPropia)([libreNormal], 1, MAR).length);
+}
 console.log('\n' + (fallos ? "".concat(fallos, " FALLO(S)") : 'todo ok'));
 process.exit(fallos ? 1 : 0);

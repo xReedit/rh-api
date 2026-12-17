@@ -24,7 +24,7 @@ var __assign = (this && this.__assign) || function () {
     return __assign.apply(this, arguments);
 };
 exports.__esModule = true;
-exports.resumenDescansosTrabajados = exports.resolverDia = exports.CATEGORIAS_PAGADAS = void 0;
+exports.resumenDescansosTrabajados = exports.resolverDia = exports.sinAusenciaPropia = exports.CATEGORIAS_PAGADAS = void 0;
 var asistencia_calendario_1 = require("./asistencia.calendario");
 /** Las que el empleador paga igual: no generan descuento por dia no trabajado. */
 exports.CATEGORIAS_PAGADAS = ['VACACIONES', 'LICENCIA', 'DESCANSO_MEDICO'];
@@ -88,6 +88,19 @@ function conRecargoFeriado(d, e) {
     }
     return __assign(__assign({}, d), { recargo_feriado_pct: pol.feriado_recargo_pct });
 }
+/**
+ * Las excepciones del dia SIN la ausencia que esa persona ya tenga cargada.
+ *
+ * Sirve para re-registrar una ausencia: si se evalua con la anterior, el dia ya
+ * figura no laborable y la nueva no escribe nada. Asi cambiar "permiso sin goce"
+ * por "licencia con goce" guardaba 0 dias sin avisar. Lo de la sede (cierre) y
+ * lo de otras personas no se toca.
+ */
+function sinAusenciaPropia(excepciones, idcolaborador, fecha) {
+    return excepciones.filter(function (x) { return !(x.idcolaborador === idcolaborador && x.fecha === fecha &&
+        x.tipo === 'NO_LABORABLE' && (x.categoria || 'NORMAL') !== 'NORMAL'); });
+}
+exports.sinAusenciaPropia = sinAusenciaPropia;
 function resolverDia(e) {
     return conRecargoFeriado(resolverDiaBase(e), e);
 }

@@ -72,6 +72,7 @@ var __generator = (this && this.__generator) || function (thisArg, body) {
 exports.__esModule = true;
 var express = __importStar(require("express"));
 var client_1 = require("@prisma/client");
+var colaborador_campos_1 = require("../services/colaborador.campos");
 var prisma = new client_1.PrismaClient();
 var router = express.Router();
 router.get('/', function (req, res) {
@@ -99,15 +100,14 @@ router.post('/create', function (req, res) { return __awaiter(void 0, void 0, vo
     });
 }); });
 router.put('/update/:id', function (req, res) { return __awaiter(void 0, void 0, void 0, function () {
-    var id, idorg, _data, rpt;
+    var id, idorg, rpt;
     return __generator(this, function (_a) {
         switch (_a.label) {
             case 0:
                 id = req.params.id;
                 idorg = req['token'].idorg;
-                _data = __assign(__assign({}, req.body), { idsede: req['token'].idsede, idorg: req['token'].idorg });
                 return [4 /*yield*/, prisma.colaborador.updateMany({
-                        data: _data,
+                        data: (0, colaborador_campos_1.camposEditables)(req.body),
                         where: {
                             AND: [
                                 { idcolaborador: Number(id) },
@@ -152,7 +152,7 @@ router.get('/byIdorg/:id', function (req, res) { return __awaiter(void 0, void 0
         switch (_a.label) {
             case 0:
                 id = Number(req['token'].idorg) || 0;
-                return [4 /*yield*/, prisma.$queryRawUnsafe("select c.*, COALESCE(s.nombre, '-') nom_sede, COALESCE(s.ciudad, '-') ciudad_sede from colaborador c \t\n\tleft join colaborador_contrato cc on cc.idcolaborador = c.idcolaborador \n\tleft join colaborador_contrato_detalle ccd on ccd.idcolaborador_contrato = cc.idcolaborador_contrato \n\tleft join sede s on s.idsede = ccd.idsede_trabajo \nwhere c.idorg = ".concat(id, "\nGROUP by c.idcolaborador"))];
+                return [4 /*yield*/, prisma.$queryRawUnsafe("select c.*, COALESCE(s.nombre, '-') nom_sede, COALESCE(s.ciudad, '-') ciudad_sede from colaborador c \t\n\tleft join colaborador_contrato cc on cc.idcolaborador = c.idcolaborador \n\tleft join colaborador_contrato_detalle ccd on ccd.idcolaborador_contrato = cc.idcolaborador_contrato \n\tleft join sede s on s.idsede = ccd.idsede_trabajo \nwhere c.idorg = ?\nGROUP by c.idcolaborador", id)];
             case 1:
                 rpt = _a.sent();
                 res.status(200).send(rpt);

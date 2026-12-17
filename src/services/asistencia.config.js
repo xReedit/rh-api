@@ -738,8 +738,8 @@ function guardarExcepcion(ctx, body, autor, desdeKiosko) {
                             entidad: 'EXCEPCION', identidad: previa.idexcepcion,
                             idcolaborador: idcolaborador || null, accion: 'MODIFICA',
                             detalle: frase,
-                            anterior: { tipo: previa.tipo, motivo: previa.motivo, compensacion: previa.compensacion },
-                            nuevo: { tipo: tipo, motivo: motivo, compensacion: compensacion, fecha_sustituto: fechaSustituto, recargo_pct: recargo }
+                            anterior: { tipo: previa.tipo, motivo: previa.motivo, compensacion: previa.compensacion, categoria: previa.categoria },
+                            nuevo: { tipo: tipo, motivo: motivo, compensacion: compensacion, fecha_sustituto: fechaSustituto, recargo_pct: recargo, categoria: categoria }
                         }, autor)];
                 case 9:
                     _c.sent();
